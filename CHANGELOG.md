@@ -2,6 +2,19 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/) 记录公开版本：MAJOR 表示输入字段、阶段语义或输出契约存在不兼容变化；MINOR 表示向后兼容的新规则或示例；PATCH 表示不改变语义的措辞、错字或链接修正。
 
+## [Unreleased]
+
+### Added
+
+- 可安装的 `research-frontier-discovery` Codex Skill，提供 `boundary / discovery / resume` 三种模式。
+- 渐进加载的创新规则、工作流、检索证据、作用域化判决、角色降级和工件契约 references。
+- 持久化运行状态、检查点批准、预算守恒、工件校验与协议一致性测试。
+- Skill 子目录的 MIT 许可证；独立 Prompt、示例与仓库文档继续使用 CC BY 4.0。
+
+### Changed
+
+- 项目正式名称与仓库 slug 更新为 `research-frontier-discovery`，定位升级为“可安装 Skill + 独立 Prompt”。
+
 ## [2.0.0] - 2026-08-12
 
 ### Added

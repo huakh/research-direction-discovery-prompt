@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Frontier Discovery"
+  short_description: "Map prior-work boundaries and actionable research frontiers"
+  default_prompt: "Use $research-frontier-discovery to map occupied claims and identify bounded, testable residual research frontiers."

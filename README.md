@@ -1,11 +1,15 @@
-# Evidence-Grounded Research Direction Explorer
+# Research Frontier Discovery
 
-> 证据驱动的研究方向探索 Prompt：先建立文献地图，再反证新颖性，并在真实资源约束下筛选可证伪、值得投入的研究方向。
+> 可安装的 Codex Skill 与独立 Prompt：用证据定位已占位的 exact claims，并寻找仍然重要、可证伪且现实可做的剩余研究前沿。
 
-[![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](LICENSE)
+[![Prompt and docs: CC BY 4.0](https://img.shields.io/badge/Prompt%20%26%20docs-CC_BY_4.0-lightgrey.svg)](LICENSE)
+[![Skill: MIT](https://img.shields.io/badge/Skill-MIT-yellow.svg)](skills/research-frontier-discovery/LICENSE)
+[![Codex Skill](https://img.shields.io/badge/Codex%20Skill-research--frontier--discovery-6f42c1.svg)](skills/research-frontier-discovery/SKILL.md)
 [![Prompt Language](https://img.shields.io/badge/Prompt-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-blue)](prompts/research-direction-discovery.zh-CN.md)
 
-本项目提供一个可复用的中文研究方向探索 Prompt。它把研究构思拆成证据地图、机会发现、候选生成、新颖性反证、可行性门控、独立评审和 Pareto 决策七个阶段，尽量避免“听起来新颖”但没有证据、无法检验或不适合当前资源的选题。
+本项目提供两个入口：推荐使用可安装的 [`research-frontier-discovery` Codex Skill](skills/research-frontier-discovery/SKILL.md)，也可以复制跨平台的[独立中文 Prompt](prompts/research-direction-discovery.zh-CN.md)。两者实现同一套研究决策协议：证据地图、前沿边界、候选生成、新颖性反证、五维门控、独立评审和 Pareto 决策。
+
+Skill 额外提供渐进加载、`boundary / discovery / resume` 三种运行模式、持久化检查点和确定性协议校验。它不是简单把长 Prompt 改名为 `SKILL.md`。
 
 ## 核心原则
 
@@ -29,13 +33,14 @@ Prompt 区分 `OCCUPANCY / RESOLUTION / FRONTIER VALUE / CONTRIBUTION / FEASIBLE
 - 同时做最近邻检索和远距离机制检索，降低只在熟悉文献附近发散的风险。
 - 先生成多样化短候选，再进行语义去重和逐 claim 的新颖性反证。
 - 用 `OCCUPANCY / RESOLUTION / FRONTIER VALUE / CONTRIBUTION / FEASIBLE` 五维门控暴露不同性质的风险，不让平均分或“方向仍开放”掩盖 claim 撞车。
-- 在模型支持时编排相互独立的多 Agent；不支持时采用单 Agent 分阶段隔离复核。
+- 在环境支持时编排相互独立的多 Agent；不支持时采用单 Agent 分阶段隔离复核。
 - 输出低成本 pilot、量化停止条件和负结果价值，而不是直接启动昂贵实验。
+- 在 Skill 模式下把运行状态、检索预算、候选谱系和检查点批准写入项目工件，中断后可以从最后一个有效阶段恢复。
 
 ## 它不能做什么
 
 - 不能证明一个想法绝对新颖，也不能保证论文录用。
-- 不自带联网检索、论文下载、引用核验、多 Agent 或实验执行能力。
+- 本仓库的 Skill 与 Prompt 都不自带联网检索、论文下载、引用核验、多 Agent 或实验执行能力；Skill 只编排当前环境已有能力。
 - 不能替代领域专家、正式查新、同行评审以及法律、伦理或安全审查。
 - 在数据库不可访问或检索覆盖不足时，相关新颖性结论只能输出带对象前缀的 `CLAIM_INCONCLUSIVE`、`CANDIDATE_INCONCLUSIVE`、`LOCAL_SUBSPACE_INCONCLUSIVE` 或 `DIRECTION_INCONCLUSIVE`，不能用“没搜到”冒充新颖性证明。
 
@@ -51,7 +56,44 @@ Prompt 区分 `OCCUPANCY / RESOLUTION / FRONTIER VALUE / CONTRIBUTION / FEASIBLE
 | 6. 独立审稿与演化 | 暴露致命缺陷并定向修复 | 独立评审、版本谱系、修复后候选 |
 | 7. 决策 | 在多目标权衡中选方向 | Pareto 前沿、Top 3、备选和 pilot |
 
-## 快速开始
+## 作为 Codex Skill 安装
+
+在 Codex 中可以直接请求：
+
+```text
+请使用 $skill-installer 从 huakh/research-frontier-discovery 仓库的
+skills/research-frontier-discovery 路径安装 Skill。
+```
+
+也可以手动把 [`skills/research-frontier-discovery/`](skills/research-frontier-discovery/) 完整复制到 `$CODEX_HOME/skills/research-frontier-discovery/`；没有设置 `CODEX_HOME` 时使用 `~/.codex/skills/research-frontier-discovery/`。安装后从下一轮任务调用：
+
+```text
+使用 $research-frontier-discovery，判断这篇近邻论文具体占据了哪些 claims，
+父问题还有哪些有正向证据的剩余前沿。
+```
+
+```text
+使用 $research-frontier-discovery，在我的资源约束下完整探索这个领域，
+采用 discovery 分阶段模式。
+```
+
+Skill 自动选择三种模式：
+
+- `boundary`：分析一篇近邻工作或一个撞车候选的占位边界；
+- `discovery`：执行七阶段完整方向发现；
+- `resume`：从已有 `research-frontier-runs/<run-id>/` 检查点恢复。
+
+持久化运行可使用 Skill 自带的纯标准库控制器：
+
+```powershell
+python skills/research-frontier-discovery/scripts/runctl.py init research-frontier-runs/my-topic --topic "my topic"
+python skills/research-frontier-discovery/scripts/runctl.py status research-frontier-runs/my-topic
+python skills/research-frontier-discovery/scripts/runctl.py resume research-frontier-runs/my-topic
+```
+
+运行 `python skills/research-frontier-discovery/scripts/runctl.py --help` 查看检查点批准、状态迁移、预算记录和工件校验命令。通常由 Codex 代理调用这些命令，使用者不需要手动维护 JSON。
+
+## 使用独立 Prompt
 
 1. 打开 [`prompts/research-direction-discovery.zh-CN.md`](prompts/research-direction-discovery.zh-CN.md) 并复制完整内容。
 2. 填写 `【我的输入】` 中的占位符，尤其是明确的时间预算和绝对检索截止日期。
@@ -59,7 +101,13 @@ Prompt 区分 `OCCUPANCY / RESOLUTION / FRONTIER VALUE / CONTRIBUTION / FEASIBLE
 4. 将 Prompt 粘贴到具备联网检索和引用核验能力的模型或 Agent 环境。
 5. 推荐使用默认的“分阶段”模式，在每个检查点核对证据后再继续。
 
-也可以先查看已脱敏的 [`自动驾驶研究示例输入`](examples/autonomous-driving.zh-CN.md)。
+也可以先查看已泛化并移除可识别项目细节的 [`自动驾驶研究示例输入`](examples/autonomous-driving.zh-CN.md)。
+
+## 功能一致性
+
+Skill 与独立 Prompt 实现同一研究决策协议：11 项核心原则、七阶段工作流、A–D 检查点、六层覆盖模型、作用域化 verdict、五维门控、检索预算、rescue/continuation 配额及最终输出契约必须一致。
+
+Skill 通过按需加载 references 降低上下文占用，因此不要求两种入口逐字生成相同措辞或候选列表，但不得改变判决语义、晋级条件、预算或停止条件。仓库使用自动化 parity 检查核对正式枚举、核心不变量、阶段和引用链接。
 
 ### 预期交互
 
@@ -101,10 +149,19 @@ Prompt 区分 `OCCUPANCY / RESOLUTION / FRONTIER VALUE / CONTRIBUTION / FEASIBLE
 
 ```text
 .
+├── skills/
+│   └── research-frontier-discovery/
+│       ├── SKILL.md
+│       ├── agents/openai.yaml
+│       ├── references/
+│       ├── scripts/
+│       └── LICENSE
 ├── prompts/
 │   └── research-direction-discovery.zh-CN.md
 ├── examples/
 │   └── autonomous-driving.zh-CN.md
+├── tests/
+├── tools/
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── .gitattributes
@@ -122,17 +179,24 @@ Prompt 区分 `OCCUPANCY / RESOLUTION / FRONTIER VALUE / CONTRIBUTION / FEASIBLE
 
 ## 贡献
 
-欢迎通过 Issue 提交缺失的检索策略、失败案例或改进建议。修改 Prompt 前请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)，并避免在 Issue 或 PR 中上传未公开论文、私有数据、凭据和内部路径。
+欢迎通过 Issue 提交缺失的检索策略、失败案例或改进建议。修改 Skill、协议或独立 Prompt 前请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)，并避免在 Issue 或 PR 中上传未公开论文、私有数据、凭据和内部路径。
 
-## 许可与署名
+## 许可证
 
-除非文件另有说明，本仓库内容采用 [Creative Commons Attribution 4.0 International](LICENSE) 许可。你可以复制、修改和商业使用，但需要注明来源、链接许可证，并说明是否做过修改。
+- [`skills/research-frontier-discovery/`](skills/research-frontier-discovery/) 目录中的 Skill 包采用 [MIT License](skills/research-frontier-discovery/LICENSE)。
+- 独立 Prompt、示例及仓库中未另行声明的文档采用 [CC BY 4.0](LICENSE)。
+
+你可以复制、修改和分发相应内容；请分别遵循目标文件所适用的许可证。
+
+## Prompt 与文档署名
+
+CC BY 4.0 内容允许复制、修改和商业使用，但需要注明来源、链接许可证，并说明是否做过修改。
 
 建议署名（未修改时）：
 
 ```text
-Evidence-Grounded Research Direction Explorer, by huakh.
-Source: https://github.com/huakh/research-direction-discovery-prompt
+Research Frontier Discovery, by huakh.
+Source: https://github.com/huakh/research-frontier-discovery
 License: https://creativecommons.org/licenses/by/4.0/
 Changes: none.
 ```
