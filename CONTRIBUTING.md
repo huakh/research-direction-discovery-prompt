@@ -1,6 +1,6 @@
 # Contributing
 
-感谢你改进这个研究方向探索 Prompt。为了让修改可检查、可复用，请遵循以下约定。
+感谢你改进这个研究前沿发现 Skill、协议或独立 Prompt。为了让修改可检查、可复用，请遵循以下约定。
 
 ## 提交改动前
 
@@ -25,15 +25,17 @@
 - [ ] 所有日期均为 `YYYY-MM-DD`，没有依赖“今天”的模糊表达。
 - [ ] 新增引用已经核验标题、作者、年份、标识符和链接。
 - [ ] Markdown 标题、表格、相对链接和代码块可以正常渲染。
-- [ ] 修改保留了 `NOT NOVEL`、`NO MATERIAL OVERLAP FOUND`、`INCONCLUSIVE` 三态结论的含义。
+- [ ] 修改保留 claim/candidate/local-subspace/direction 四级作用域 verdict，未引入裸 `NOT NOVEL`、裸 `INCONCLUSIVE` 或 `PROVEN NOVEL`。
 - [ ] 修改通过“删词测试”，没有把基础研究纪律误当作科学贡献。
-- [ ] README、示例和主 Prompt 的字段保持一致。
+- [ ] `SKILL.md`、references 与独立 Prompt 的核心不变量、枚举映射、预算和输出契约保持一致。
+- [ ] Skill 变更通过官方 `quick_validate.py`、`python tools/check_protocol_parity.py` 和 `python -m unittest discover -s tests -v`。
+- [ ] README、示例、Skill 和独立 Prompt 的字段保持一致。
 
 ## 隐私与版权
 
 不要在 Issue、Discussion 或 Pull Request 中上传未公开论文、评审意见、内部代码、私有数据、服务器路径、凭据或受保密协议约束的信息。优先使用最小化、虚构或公开可核验的示例。
 
-你必须有权提交所贡献的内容。提交贡献即表示你同意该贡献按照本仓库的 [CC BY 4.0](LICENSE) 许可证发布。
+你必须有权提交所贡献的内容。提交贡献即表示你同意该贡献按照目标路径适用的许可证发布：Skill 子目录使用 [MIT](skills/research-frontier-discovery/LICENSE)，其他未另行声明内容使用 [CC BY 4.0](LICENSE)。
 
 ## 风格
 

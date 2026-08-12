@@ -1,0 +1,16 @@
+{
+  "candidates": [
+    {
+      "candidate_version_id": "C-bad-v1",
+      "candidate_verdict": "CANDIDATE_NOT_NOVEL_AS_SPECIFIED",
+      "gates": {
+        "OCCUPANCY": "UNOCCUPIED",
+        "RESOLUTION": "SUPPORTED",
+        "FRONTIER_VALUE": "PASS",
+        "CONTRIBUTION": "PASS",
+        "FEASIBLE": "PASS"
+      }
+    }
+  ],
+  "top_3": ["C-bad-v1"]
+}

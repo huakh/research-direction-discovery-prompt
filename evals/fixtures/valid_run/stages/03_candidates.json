@@ -1,0 +1,18 @@
+{
+  "candidates": [
+    {
+      "candidate_version_id": "C-001-v1",
+      "parent_id": "N/A",
+      "lineage_depth": 0,
+      "variant_type": "root",
+      "candidate_verdict": "CANDIDATE_NO_MATERIAL_OVERLAP_FOUND",
+      "gates": {
+        "OCCUPANCY": "UNOCCUPIED",
+        "RESOLUTION": "UNRESOLVED",
+        "FRONTIER_VALUE": "PASS",
+        "CONTRIBUTION": "PASS",
+        "FEASIBLE": "PASS"
+      }
+    }
+  ]
+}
